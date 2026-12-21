@@ -3,33 +3,78 @@
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Restaurant</title>
+        
+        <title>Savanna | Restaurant & Menu </title>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="css/style.css">
+
+        <script src="script.js" defer></script>
     </head>
+
     <body>
-    <fieldset>
-        <h2>Breakfast Menu</h2>
 
-        <div id="breakfastTotalItems">
-        </div>
+        <!--Navigation-->
+        <header class="header">
+            <nav class="navbar container">
+                <a href="#home" class="logo">
+                    <span class="logo-icon">S</span>
+                    <span>Savanna<span class="logo-accent">Bites</span>
+                </a>
 
-        <div id="breakfastMenuItems">
-        </div>
+                <button class="menu-toggle" id="menuToggle"
+                aria-label="Open navigation" aria-expanded="false">
+                ☰
+                </button>
 
-        <h2>Main Course Menu</h2>
-        <div id="mainCourseTotalItems">
-        </div>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="#home" class="nav-link">Home</a></li>
+                    <li><a href="#menu" class="nav-link">Our Menu</a></li>
+                    <li><a href="#about" class="nav-link">About Us</a></li>
+                    <li><a href="#contact" class="nav-link">Contact Us</a></li>
+                </ul>
 
-        <div id="mainCourseMenuItems">
-        </div>
+                <div class="nav-actions">
+                    <button class="icon-btn" id="themeToggle"
+                    aria-label="Switch colour theme" title="Change theme">
+                    ☾
+                    </button>
 
-        <h2>Dessert Menu</h2>
-        <div id="dessertTotalItems">
-        </div>
+                    <button class="cart-button" id="opencart">
+                        <span>🛒</span>
+                        <span>Cart</span>
+                        <span class="cart-count" id="cartcount">0</span>
+                    </button>
+                </div>
+            </nav>
+        </header>
 
-        <div id="dessertMenuItems">
-        </div>
-    
-    </fieldset>
-    <script src="script.js"></script>
+        <main>
+
+            <!--Hero Section-->
+            <section class="hero" id="home">
+                
+                <div class="hero-overlay"></div>
+
+                <div class="container hero-content">
+                    <span class="eyebrow"> WELCOME TO SAVANNNA BITES</span>
+
+                    <H1>Good Food.<br>Great Moments.</h1>
+
+                    <p>Experience delicious flavours, freshly prepared meals
+                        and unforgetable dining experiences.
+                    </p>
+
+                    <a href="#menu" class="btn btn-primary">
+                        Explore Our Menu
+                    </a>
+                </div>
+
+            </section>
+
+
+        </main>
     </body>
 </html>
