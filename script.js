@@ -8,7 +8,7 @@ const menuItems = [
         category: "Breakfast",
         price: 850,
         description: "Fluffy pancakes served with honey and fresh fruits.",
-        image: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=700"
+        image: "https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=700",
         tag: "Popular"
     },
 
@@ -37,7 +37,7 @@ const menuItems = [
         category: "Breakfast",
         price: 950,
         description: "A delicious egg dish prepared with fresh vegetable.",
-        image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=700"
+        image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?w=700",
         tag: "Fresh"
     },
 
@@ -125,5 +125,343 @@ const menuItems = [
 ];
 
 /*APPLICATION STATE*/
+//These variables control the current application state
+ let activeCategory = "All";
+ let searchTerm = "";
 
+ let cart = JSON.parse(localStorage.getItem("savannaCart")) || [];
+
+ let toastTimeout;
+
+ /*SELECT HTML ELEMENTS */
+ //We select HTML elements once and reuse them
+
+ const menuContainer = document.getElementById("menuContainer");
+ const categoryFilters = document.getElementById("categoryFilters");
+ const searchInput = document.getElementById("searchInput");
+
+ const totalItems = document.getElementById("totalItems");
+ const totalcategories = document.getElementById("totalCategories");
+
+ const cartCount = document.getElementById("cartCount");
+ const cartItems = document.getElementById("cartItems");
+ const cartTotal = document.getElementById("cartTotal");
+ const cartSubtitle = document.getElementById("cartSubtitle");
+
+ const cartDrawer = document.getElementById("cartDrawer");
+ const cartOverlay = document.getElementById("cartOverlay");
+
+ const toast = document.getElementById("toast");
+
+ /*CURRENCY FORMATTER */
+ const currencyFormatter = new IntersectionObserver.NumberFormat("en-KE", {
+    style: "currency",
+    currency: "KES",
+    maximumFractionDigits: 0
+ });
+
+ function formatPrice(amount){
+    return currencyFormatter.format(amount);
+ }
+
+ /*DISPLAY MENU STATISTICS */
+ function displayStatistics(){
+    //Number of all available meals
+    totalItems.textContent = menuItems.length;
+
+    //Extract unique menu categories
+    const categories = [
+        ...new Set(menuItems.map(item => item.category))
+    ];
+
+    totalcategories.textContent = categories.length;
+ }
+
+ /*GENERATE CATEGORY FILTERS */
+ function renderCategories() {
+    const categories = [
+        "All",
+        ...new Set(menuItems.map(item.category))
+    ];
+
+    categoryFilters.innerHTML = categories.map(category=> {
+        const isActive = category === activeCategory;
+
+        return `
+            <button
+                class="filter-btn ${isActive ? "active" : ""}"
+                data-category="${category}"
+            >
+            ${category}       
+            </button>
+        `;
+    }).join("");
+}
+
+//Event delegation for category buttons
+categoryFilters.addEventListener("Click", (event)=>{
+    const button = event.target.closest(".filter-btn");
+
+    if (!button) return;
+
+    activeCategory = button.dataset.category;
+
+    renderCategories();
+    renderMenu();
+});
+
+/*RENDER MENU ITEMS*/
+function renderMenu(){
+    //First, filter meals by category
+    let filteredItems = menuItems.filter(item=>{
+        return activeCategory === "All" ||
+            item.category === activeCategory;
+    });
+
+    //Secondly, filter meals using the search term
+    filteredItems = filteredItems.filter(item =>{
+        const searchText = searchTerm.toLowerCase();
+
+        return (
+            item.name.toLowerCase().includes(searchText) ||
+            item.category.toLowerCase().includes(searchText) ||
+            item.description.toLowerCase().includes(searchText)
+        );
+    });
+
+    //Dsiplay a message if no meals match
+    if (filteredItems.length === 0) {
+        menuContainer.innerHTML = "";
+
+        document.getElementById("emptyMessage").hidden = false;
+
+        return;
+    }
+
+    document.getElementById("emptyMessage").hidden = true;
+
+    // Generate menu card dynamically
+    menuContainer.innerHTML = filteredItems.map(item=>{
+        return `
+            <article class="menu-card">
+                <div class="menu-image">
+                    <img
+                        src="${item.image}"
+                        alt="${item.name}"
+                        loading="lazy"
+                    >
+
+                    <span class="food-tag">
+                        ${item.tag}
+                    </span>
+                </div>
+
+                <div class="menu-card-content">
+
+                    <h3>${item.name}</h3>
+
+                    <p>${item.description}</p>
+
+                    <div class="menu-card-bottom">
+                        <span class="price">
+                            ${formatPrice(item.price)}
+                        </span>
+
+                        <button 
+                            class="add-btn"
+                            data-action="add"
+                            data-id="${item.id}"
+                        >
+                            + Add to Cart
+                        </button>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join("")
+}
+
+/*SEARCH FUNCTIONALITY */
+searchInput.addEventListener("input", (event)=>{
+
+    searchTerm = event.target.value.trim();
+
+    renderMenu();
+});
+
+/*SAVE CART TO LOCAL STORAGE*/
+function saveCart(){
+
+    localStorage.setItem(
+        "savannaCart",
+        JSON.stringify(cart)
+        );
+}
+
+    /*ADD ITEM TO CART*/
+    function addToCart(id){
+        //Find the selected meal
+        const selectedItem = menuItems.find(item => item.id === id);
+
+        if (!selectedItem) return;
+
+        //Check whether the item already exists in cart
+        const existingItem = cart.find(item => item.id === id);
+
+        if (existingItem) {
+            
+            existingItem.quantity++;
+        } else {
+            cart.push({
+                ...selectedItem,
+                quantity: 1
+            });
+        }
+
+        saveCart();
+        updateCart();
+        showToast(`${selectedItem.name} added to your cart!`);
+    }
+
+    //Event delegation for Add to cart buttons
+    menuContainer.addEventListener("click", (event)=>{
+
+        const button = event.target.closest(`[data-action="add"]`);
+
+        if (!button) return;
+
+        const id = Number(button.dataset.id);
+
+        addToCart(id);
+    });
+
+    /*UPDATE CART DISPLAY*/
+    function updateCart(){
+
+        //Calculate total number of items
+        const itemCount = cart.reduce((total, item)=>{
+
+            return total + item.quantity;
+        },0);
+
+        //Calculate total shopping amount
+        const totalAmount = cart.reduce((total, item)=>{
+
+            return total + (item.price * item.quantity);
+        }, 0);
+
+        cartCount.textContent = itemCount;
+
+        cartSubtitle.textContent = 
+            `${itemCount} ${itemCount === 1 ? "item" : "items"} selected`;
+
+        cartTotal.textContent = formatPrice(totalAmount);
+
+        //Display an empty cart mesage
+        if (cart.length === 0) {
+
+            cartItems.innerHTML = `
+                <div class="cart-empty">
+                    <h3>Your cart empty!</h3>
+                    <p>Add delicious meals to get started.</p>
+                </div>
+            `;
+
+            saveCart();
+
+            return;
+        }
+
+        //Generate cart items
+        cartItems.innerHTML = cart.map(item => {
+
+            return `
+                <div class="cart-item">
+                    <div>
+
+                        <h4>${item.name}</h4>
+
+                        <p>${formatPrice(item.price * item.quantity)}</p>
+
+                        <div class="quantity-controls">
+
+                            <button
+                                data-action = "decrease"
+                                data-id="${item.id}"
+                                aria-label = "Decrease ${item.name} quantity"
+                            >
+                                -
+                            </button>
+
+                            <span>${item.quantity}</span>
+
+                            <button
+                                data-action = "increase"
+                                data-id = "${item.id}"
+                                aria-label = "Increase ${item.name} quantity"
+                            >
+                                +
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <button
+                        class="remove-btn"
+                        data-action="remove"
+                        data-id="${item.id}"
+                        aria-label="Remove ${item.name}"
+                    >
+                        x
+                    </button>
+
+                </div>
+            `;
+        }).join("");
+    }
+
+    /*INCREASE, DECREASE AND REMOVE ITEMS */
+    //Event delegation for cart controls
+
+    cartItems.addEventListener("click", (event)=> {
+
+        const button = event.target.closest("button");
+
+        if (!button) return;
+
+        const action = button.dataset.action;
+        const id = Number(button.dataset.id);
+
+        const selectedItem = cart.find(item.id === id);
+
+        if (!selectedItem) return;
+
+        if (action === "increase") {
+
+            selectedItem.quantity++;
+        }
+
+        else if (action === "decrease"){
+            selectedItem.quantity--;
+
+            //Remove item if quanitity becomes zero
+            if (selectedItem.quantity <= 0) {
+                cart = cart.filter(item => item.id !==id);
+            }
+        }
+
+        else if (action === "remove") {
+
+            cart = cart.filter(item => item.id !==id);
+
+            showToast("Item removed from cart.");
+        }
+
+        saveCart();
+
+        updateCart();
+    });
+
+    /*OPEN AND CLOSE SHOPPING CART */
 
