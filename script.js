@@ -298,22 +298,22 @@ function saveCart(){
         );
 }
 
-    /*ADD ITEM TO CART*/
-    function addToCart(id){
-        //Find the selected meal
-        const selectedItem = menuItems.find(item => item.id === id);
+/*ADD ITEM TO CART*/
+function addToCart(id){
+    //Find the selected meal
+    const selectedItem = menuItems.find(item => item.id === id);
 
-        if (!selectedItem) return;
+    if (!selectedItem) return;
 
-        //Check whether the item already exists in cart
-        const existingItem = cart.find(item => item.id === id);
+    //Check whether the item already exists in cart
+    const existingItem = cart.find(item => item.id === id);
 
-        if (existingItem) {
+    if (existingItem) {
             
-            existingItem.quantity++;
+        existingItem.quantity++;
         } else {
-            cart.push({
-                ...selectedItem,
+        cart.push({
+            ...selectedItem,
                 quantity: 1
             });
         }
@@ -321,147 +321,318 @@ function saveCart(){
         saveCart();
         updateCart();
         showToast(`${selectedItem.name} added to your cart!`);
-    }
+}
 
-    //Event delegation for Add to cart buttons
-    menuContainer.addEventListener("click", (event)=>{
+//Event delegation for Add to cart buttons
+menuContainer.addEventListener("click", (event)=>{
 
-        const button = event.target.closest(`[data-action="add"]`);
+    const button = event.target.closest(`[data-action="add"]`);
 
-        if (!button) return;
+    if (!button) return;
 
         const id = Number(button.dataset.id);
 
         addToCart(id);
-    });
+});
 
-    /*UPDATE CART DISPLAY*/
-    function updateCart(){
+/*UPDATE CART DISPLAY*/
+function updateCart(){
 
-        //Calculate total number of items
-        const itemCount = cart.reduce((total, item)=>{
+    //Calculate total number of items
+    const itemCount = cart.reduce((total, item)=>{
 
-            return total + item.quantity;
-        },0);
+        return total + item.quantity;
+    },0);
 
-        //Calculate total shopping amount
-        const totalAmount = cart.reduce((total, item)=>{
+    //Calculate total shopping amount
+    const totalAmount = cart.reduce((total, item)=>{
 
-            return total + (item.price * item.quantity);
-        }, 0);
+        return total + (item.price * item.quantity);
+    }, 0);
 
-        cartCount.textContent = itemCount;
+    cartCount.textContent = itemCount;
 
-        cartSubtitle.textContent = 
-            `${itemCount} ${itemCount === 1 ? "item" : "items"} selected`;
+    cartSubtitle.textContent = 
+        `${itemCount} ${itemCount === 1 ? "item" : "items"} selected`;
 
-        cartTotal.textContent = formatPrice(totalAmount);
+    cartTotal.textContent = formatPrice(totalAmount);
 
-        //Display an empty cart mesage
-        if (cart.length === 0) {
+    //Display an empty cart mesage
+    if (cart.length === 0) {
 
-            cartItems.innerHTML = `
-                <div class="cart-empty">
-                    <h3>Your cart empty!</h3>
-                    <p>Add delicious meals to get started.</p>
-                </div>
-            `;
+        cartItems.innerHTML = `
+            <div class="cart-empty">
+                <h3>Your cart empty!</h3>
+                <p>Add delicious meals to get started.</p>
+            </div>
+        `;
 
-            saveCart();
+         saveCart();
 
-            return;
-        }
+        return;
+    }
 
-        //Generate cart items
-        cartItems.innerHTML = cart.map(item => {
+    //Generate cart items
+    cartItems.innerHTML = cart.map(item => {
 
-            return `
-                <div class="cart-item">
-                    <div>
+        return `
+            <div class="cart-item">
+                <div>
 
-                        <h4>${item.name}</h4>
+                    <h4>${item.name}</h4>
 
-                        <p>${formatPrice(item.price * item.quantity)}</p>
+                    <p>${formatPrice(item.price * item.quantity)}</p>
 
-                        <div class="quantity-controls">
+                    <div class="quantity-controls">
 
-                            <button
-                                data-action = "decrease"
-                                data-id="${item.id}"
-                                aria-label = "Decrease ${item.name} quantity"
+                        <button
+                            data-action = "decrease"
+                            data-id="${item.id}"
+                            aria-label = "Decrease ${item.name} quantity"
+                        >
+                         -
+                        </button>
+
+                        <span>${item.quantity}</span>
+
+                        <button
+                            data-action = "increase"
+                            data-id = "${item.id}"
+                            aria-label = "Increase ${item.name} quantity"
                             >
-                                -
-                            </button>
-
-                            <span>${item.quantity}</span>
-
-                            <button
-                                data-action = "increase"
-                                data-id = "${item.id}"
-                                aria-label = "Increase ${item.name} quantity"
-                            >
-                                +
-                            </button>
-
-                        </div>
+                             +
+                        </button>
 
                     </div>
 
-                    <button
-                        class="remove-btn"
-                        data-action="remove"
-                        data-id="${item.id}"
-                        aria-label="Remove ${item.name}"
-                    >
-                        x
-                    </button>
-
                 </div>
-            `;
-        }).join("");
+
+                <button
+                    class="remove-btn"
+                    data-action="remove"
+                    data-id="${item.id}"
+                    aria-label="Remove ${item.name}"
+                >
+                   x
+                </button>
+
+            </div>
+        `;
+    }).join("");
+}
+
+/*INCREASE, DECREASE AND REMOVE ITEMS */
+//Event delegation for cart controls
+
+cartItems.addEventListener("click", (event)=> {
+
+    const button = event.target.closest("button");
+
+    if (!button) return;
+
+    const action = button.dataset.action;
+    const id = Number(button.dataset.id);
+
+    const selectedItem = cart.find(item.id === id);
+
+    if (!selectedItem) return;
+
+    if (action === "increase") {
+
+        selectedItem.quantity++;
     }
 
-    /*INCREASE, DECREASE AND REMOVE ITEMS */
-    //Event delegation for cart controls
+    else if (action === "decrease"){
+        selectedItem.quantity--;
 
-    cartItems.addEventListener("click", (event)=> {
-
-        const button = event.target.closest("button");
-
-        if (!button) return;
-
-        const action = button.dataset.action;
-        const id = Number(button.dataset.id);
-
-        const selectedItem = cart.find(item.id === id);
-
-        if (!selectedItem) return;
-
-        if (action === "increase") {
-
-            selectedItem.quantity++;
+        //Remove item if quanitity becomes zero
+        if (selectedItem.quantity <= 0) {
+             cart = cart.filter(item => item.id !==id);
         }
+    }
 
-        else if (action === "decrease"){
-            selectedItem.quantity--;
+    else if (action === "remove") {
 
-            //Remove item if quanitity becomes zero
-            if (selectedItem.quantity <= 0) {
-                cart = cart.filter(item => item.id !==id);
-            }
-        }
+        cart = cart.filter(item => item.id !==id);
 
-        else if (action === "remove") {
+        showToast("Item removed from cart.");
+    }
 
-            cart = cart.filter(item => item.id !==id);
+    saveCart();
 
-            showToast("Item removed from cart.");
-        }
+    updateCart();
+});
 
-        saveCart();
+/*OPEN AND CLOSE SHOPPING CART */
+function operator() {
 
-        updateCart();
-    });
+    cartDrawer.classList.add("open");
 
-    /*OPEN AND CLOSE SHOPPING CART */
+    cartOverlay.classList.add("show");
 
+    cartDrawer.setAttribute("aria-hidden", "false");
+
+    document.body.style.overflow = "hidden";
+
+    document.getElementById("closeCart").focus();
+}
+
+function closeCart() {
+
+    cartDrawer.classList.remove("open");
+
+
+    cartOverlay.classList.remove("show");
+
+    cartDrawer.setAttribute("aria-hidden", "true");
+
+    document.body.style.overflow = "";
+
+}
+
+document.getElementById("openCart").addEventListener("click", openCart);
+
+document.getElementById("closeCart").addEventListener("click", closeCart);
+
+document.getElementById("continueShopping").addEventListener("click", closeCart);
+
+cartOverlay.addEventListener("click", closeCart);
+
+//Close cart using escape key
+documen.addEventListener("keydown", (event)=>{
+
+    if (event.key === "Escape") {
+
+        closeCart();
+    }
+});
+
+/*CHECKOUT FUNCTIONALITY*/
+document.getElementById("checkoutBtn").addEventListener("click", ()=>{
+
+    if (cart.length === 0) {
+
+        showToast("Your cart is empty");
+
+        return;
+    }
+
+    const total = cart.reduce((sum, item)=>{
+        
+        return sum + (item.price * item.quantity);
+
+    }, 0);
+
+    //This is a demonstration checkout
+    //No actual payment is processed
+
+    showToast(
+        `order total: ${formatPrice(total)}. Checkout is not yet connected.`
+    );
+});
+
+/*NOTIFICATION*/
+function showToast(message) {
+
+    toast.textContent = message;
+
+    toast.classList.add("show");
+
+    clearTimeout(toastTimeout);
+
+    toastTimeout = setTimeout(()=> {
+
+        toast.classList.remove("show");
+
+    }, 2800);
+}
+
+/* MOBILE NAVIGATION */
+const menuToggle = document.getElementById("menuToggle");
+const navLinks = document.getElementById("navLinks");
+
+menuToggle.addEventListener("click", ()=> {
+
+    const isOpen = navLinks.classList.toggle("show");
+
+    menuToggle.setAttribute("aria-expanded", isOpen);
+
+    menuToggle.setAttribute(
+        "aria-label",
+        isOpen ? "Close navigation" : "open navigation"
+    );
+
+    menuToggle.textContent = isOPen ? "X" : "☰";
+});
+
+//Close mobile navigation after selecting a link
+navLinks.addEventListener("click", (event)=>{
+
+    if (event.target.closest("a")){
+
+        navLinks.classList.remove("show");
+
+        menuToggle.setAttribute("aria-expanded", "false");
+
+        menuToggle.textContent = "☰";
+    }
+});
+
+/*DARK AND LIGHT THEME*/
+const themeToggle = document.getElementById("themeToggle");
+
+const savedTheme = localStorage.getItem("savannaTheme");
+
+if (savedTheme === "dark") {
+
+    document.body.classList.add("dark-theme");
+
+}
+
+function updateThemeButton() {
+
+    const isDark = document.body.classList.contains("dark-theme");
+
+    themeToggle.textContent = isDark ? "☀" : "☾";
+
+    themeToggle.setAttribute(
+        "aria-label",
+        isDark ? "Switch to light theme" : "Switch to dark theme"
+    );
+}
+
+updateThemeButton();
+
+themeToggle.addEventListener("click", ()=> {
+
+    document.body.classList.toggle("dark-theme");
+
+    const currenTheme = document.body.classList.contains("dark-theme")
+        ? "dark"
+        : "light";
+    localStorage.setItem("savannaTheme", currentTheme);
+
+    updateThemeButton();
+});
+
+/*DYNAMIC COPYRIGHT YEAR*/
+document.getElementById("currentYear").textContent =
+
+    new Date().getFullYear();
+
+/*INITIALIZE APPLICATION */
+function initializeApp(){
+
+    displayStatistics();
+
+    renderCategories();
+
+    renderMenu();
+
+    updateCart();
+
+    console.log("Savanna Bites application initialized successfully.");
+}
+
+//Run the application
+initializedApp();
